@@ -348,6 +348,81 @@ and loses nothing that the `ref` does not already reach.
 
 ## B. Research log (newest first)
 
+### R-196 · 01-01 · NEGATIVE — twenty published refinements of the ranking's best three bets
+
+**Direction.** Operator-requested: take the best three strategies and refine
+them with twenty of the best known public algorithms. Places 1 and 2 are one bet
+twice (daily returns correlated at 0.999), so the parents are places 1, 3 and 4:
+`kelly_regime_v12_cppi_hurst` (the cushion, 7 ways),
+`r62_novel_vote_constant_exposure` (the vote, 6 ways) and `r191_sticky_expert`
+(the choice of rule, 7 ways). Attacks SIZE and ERR. Citations are in
+[`r196_strategies.py`](../experiments/r196_strategies.py), the overlaps with
+earlier rounds in the [protocol](../experiments/r196_protocol.md).
+
+**What was done.** Protocol and code were committed (`e0820da`) before any
+backtest. The training cells ran before the holdout but were committed with it:
+the folder was still git-ignored and the commit failed unnoticed. No code or
+rule changed in between. **60 configurations** (twenty primaries, forty
+neighbours, no selection), 192 training and 256 holdout
+cells with four controls. Seven gates, all required.
+
+**Result.** From $1,000, spot; the last column is the Sharpe gain over the
+strategy's own parent on the holdout, with a 95% interval:
+
+| strategy | validation | holdout | holdout Bitstamp | holdout ETH | ΔSharpe vs parent |
+|---|---:|---:|---:|---:|---:|
+| ratchet floor | $1,120 | $1,626 | $1,415 | $1,000 | −0.52 [−1.10, +0.01] |
+| rolling drawdown | $1,001 | $2,108 | $1,800 | $2,133 | −0.33 [−0.68, +0.02] |
+| expectile multiplier | $1,187 | $2,626 | $2,201 | $2,010 | −0.18 [−0.49, +0.11] |
+| tail index multiplier | $1,059 | $2,109 | $1,782 | $2,064 | −0.33 [−0.72, +0.02] |
+| hurst moments | $1,026 | $2,234 | $1,885 | $1,985 | −0.30 [−0.64, +0.04] |
+| kelly drawdown | $1,211 | $2,197 | $1,939 | $1,023 | −0.20 [−0.87, +0.37] |
+| option floor | $1,214 | $1,882 | $1,680 | $1,010 | −0.29 [−0.93, +0.19] |
+| response trend | $1,443 | $2,029 | $1,904 | $1,508 | −0.43 [−1.03, +0.12] |
+| tstat vote | $1,287 | $2,206 | $1,887 | $1,993 | −0.18 [−0.59, +0.18] |
+| l1 trend | $767 | $1,726 | $1,545 | $2,069 | −0.57 [−1.12, −0.06] |
+| horizon grid | $1,035 | $2,648 | $2,279 | $1,952 | −0.17 [−0.40, +0.04] |
+| trend continuity | $1,224 | $2,031 | $1,729 | $1,193 | −0.32 [−0.76, +0.10] |
+| model averaging | $977 | $2,559 | $2,132 | $1,501 | −0.20 [−0.47, +0.04] |
+| work function | $697 | $1,900 | $1,706 | $1,805 | −0.22 [−0.70, +0.22] |
+| lazy leader | $1,130 | $1,969 | $1,911 | $1,351 | −0.10 [−0.64, +0.39] |
+| restarting coin betting | $1,190 | $1,425 | $1,326 | $1,254 | −0.14 [−0.75, +0.41] |
+| risk averse expert | $1,880 | $2,192 | $1,980 | $971 | −0.11 [−0.43, +0.19] |
+| expert library | $1,156 | $1,234 | $1,043 | $1,592 | −0.55 [−0.98, −0.21] |
+| optimistic expert | $1,383 | $2,685 | $2,256 | $737 | +0.02 [−0.36, +0.38] |
+| evidence switch | $1,019 | $4,427 | $4,401 | $1,345 | +0.30 [+0.05, +0.62] |
+| `buy_and_hold` | $575 | $3,839 | $3,827 | $1,598 | |
+| parent: CPPI | $1,178 | $3,659 | $2,699 | $2,295 | |
+| parent: vote | $1,166 | $3,340 | $2,412 | $2,516 | |
+| parent: sticky expert | $1,413 | $2,691 | $2,489 | $1,959 | |
+
+**0 of 20 pass, and none beats its parent on both validation and holdout**,
+where chance alone gives about five. Six beat it on validation; only the
+optimistic expert and the evidence switch do on the holdout, and both trailed it
+on validation. The evidence switch's interval excludes zero, one of twenty at
+95%, because it mostly held BTC through a bull market (82% drawdown).
+
+In the full-period ranking nine of the twenty finish above holding (42nd of
+147). `r196_risk_averse_expert` is 2nd ($170.5K spot, 59% drawdown) and best of
+all at Bitstamp's fee ($142.4K); `r196_optimistic_expert` is 3rd. That money was
+made before 2023: since then they earned $1,192 and $1,685 per $1,000 against
+holding's $2,843. No growth interval excludes zero.
+
+**Two confounds, found after the holdout.** (1) The R-196 rules decide once a
+day, two of the parents every five minutes. The plain vote on the daily clock
+scores 1.05 on the holdout against 1.20 (validation 0.20 against 0.39, training
+1.89 against 1.73), so about half of the typical gap to those parents is the
+clock. No vote or cushion rule beats 1.05 either. (2) The cushion sits on a
+paper account opened in 2015, which an account opened later inherits:
+`r196_ratchet_floor` was locked in cash on futures and on ETH and never traded there.
+
+**Verdict.** **NEGATIVE, 0/20 promoted**; none registered, all ranked at the
+operator's request. Better-known algorithms reading the same one price series
+did not add Sharpe to the simple rules they replaced. **Holdout counter +318**,
+cumulative **~6,823**. The decision rule did not move. Next step: none on this
+series. The parents were themselves chosen with the holdout in view, so only
+forward paper trading can tell the top of this table apart.
+
 ### R-195 · 01-01 · NEGATIVE — ten daily strategies (four game-theoretic), and the ranking made like for like
 
 **Direction.** Operator-requested: ten new state-of-the-art strategies, game
@@ -20666,6 +20741,7 @@ trip.
 
 | what | why | ref |
 |---|---|---|
+| Twenty published refinements of the ranking's top bets: seven CPPI cushions or multipliers, six trend votes, seven rules for choosing among experts | 60 fixed configurations, 448 cells; 0/20 promoted, 0/20 beat their own parent on both validation and holdout. The daily decision clock alone moves Sharpe by 0.15 to 0.19. Do not re-try another cushion, trend estimator or expert selector on this one series without new information. | R-196 |
 | Ten standalone daily signals under one sizing rule: bubble-exit game, gains overhang, belief switching, minimax call replication, context tree, optimal switching, Thompson matching, trend grid, one-year high with ATR stop, pessimistic Q-learning | 30 fixed configurations, 224 cells; 0/10 promoted. Best holdout ΔSharpe +0.09 with an interval crossing zero; the validation leader reversed. Do not re-try another long-or-flat daily signal on this one series without new information. | R-195 |
 | Transformer components on `kelly_regime_v4`: nine-instrument cross-attention 4th vote, episodic-memory Kelly-ratio multiplier, zero-initialised residual encoder correction | 9 fixed configurations, 683 cells; 0/3 promoted. The vote is near-inert, the memory's validation lead reverses, and the residual buys return with volatility (R-33). Do not re-try learned overlays on v4 without new information or breadth. | R-194 |
 | Attention allocators on one daily price series: single-head analog attention, multi-head with ridge W_O, ES-trained one-layer transformer encoder (Vaswani 2017) | 9 fixed configurations, 665 cells; 0/3 promoted, all fail all seven gates. A same-sizing linear trailing mean beats every attention family; the encoder learns "mostly long". Do not re-try transformer drift estimators on this one series without new breadth or new information. | R-193 |
@@ -27068,6 +27144,8 @@ Rules that the format exists to enforce:
 Newest first, one bullet per round, same order as section B. The count is
 the running program-level total *after* that round; the increment and its
 justification are in the note.
+
+- **01-01 · ~6,823** — R-196: **+318** = 256 holdout cells for twenty primaries, forty neighbours and four controls, +60 full-period ranking cells, +2 for the plain vote on a daily clock, run after the verdict to size a confound. No retuning.
 
 - **01-01 · ~6,505** — R-195: **+621** =128 holdout cells for ten primaries, twenty neighbours and two controls, +381 cells for the corrected 127-strategy ranking on three markets, +10 reruns after the funding fix, +8 after review found that the two CPPI rules aged their floor during the warmup, +20 cells pricing each protocol fix, +74 reproductions of `reports/comparison.csv`. No retuning.
 

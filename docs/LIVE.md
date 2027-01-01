@@ -57,14 +57,14 @@ order without sending it. That default is covered by a test.
 
 [`bot_readiness.py`](../experiments/bot_readiness.py) compares what a bot would
 decide, from the candles it would fetch, with the full backtest, on 20 sampled
-bars for each of the 127 ranked strategies. All need only candles and market
+bars for each of the 147 ranked strategies. All need only candles and market
 orders. They differ in how much they must remember:
 
 | a bot needs | strategies | notes |
 |---|---:|---|
-| its warmup, or the live position | 41 | |
-| two years of candles | 62 | `kelly_regime_v3` and `v4` among them; `bot.step` now fetches this by default |
-| all candles since 2015 | 18 | mostly learners such as `squint_council`; marked `full_history` if registered. About 1,200 requests, so cache them. Binance lists BTCUSDT only from August 2017, so take the history from Bitstamp |
+| its warmup, or the live position | 45 | |
+| two years of candles | 72 | `kelly_regime_v3` and `v4` among them; `bot.step` now fetches this by default |
+| all candles since 2015 | 24 | learners such as `squint_council`, and the six R-196 rules that protect a paper account's high; marked `full_history` if registered. About 1,200 requests, so cache them. Binance lists BTCUSDT only from August 2017, so take the history from Bitstamp |
 | saved state between runs | 6 | the two CPPI rules, `r93`, both R-129 rules and `r130` track their own equity or last target; `bot.step` is stateless and **cannot run them yet** |
 
 `r194_panel_cross_attention` also reads eight other coins' candles.
