@@ -53,6 +53,36 @@ memory — so a restarted bot resumes exactly where it left off.
 Both adapters default to **`dry_run=True`**, which computes and logs the
 order without sending it. That default is covered by a test.
 
+## Which strategies can become a bot (R-195)
+
+[`bot_readiness.py`](../experiments/bot_readiness.py) compares what a bot would
+decide, from the candles it would fetch, with the full backtest, on 20 sampled
+bars for each of the 127 ranked strategies. All need only candles and market
+orders. They differ in how much they must remember:
+
+| a bot needs | strategies | notes |
+|---|---:|---|
+| its warmup, or the live position | 42 | |
+| two years of candles | 64 | `kelly_regime_v3` and `v4` among them; `bot.step` now fetches this by default |
+| all candles since 2017 | 15 | learners such as `squint_council`; marked `full_history`. About 1,000 requests, so cache them |
+| saved state between runs | 6 | the two CPPI rules, `r93`, both R-129 rules and `r130` track their own equity or last target; `bot.step` is stateless and **cannot run them yet** |
+
+`r194_panel_cross_attention` also reads eight other coins' candles.
+
+The gap mattered: on its warmup alone `kelly_regime_v4` held a different
+position from its backtest on 20% of sampled bars, and `squint_council` on 95%.
+`scripts/paper_trade.py` still fetches the warmup only.
+
+Three faults that would have stopped real orders were fixed at the same time:
+
+- Binance rejects a quantity finer than the pair's lot size (0.00001 BTC). The
+  adapter sent eight decimals.
+- A fully-long buy asked for the whole cash balance and left nothing for the fee.
+- An exit smaller than the 10% no-trade band was never sent.
+
+**Futures figures are not reachable yet.** Both adapters are spot only, so a bot
+gets the spot columns. None of this has been run against a live account.
+
 ## The adapters
 
 | | Binance | Bitstamp |

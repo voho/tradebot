@@ -367,6 +367,7 @@ class DailySignal(Strategy):
     def __init__(self, name: str) -> None:
         self.name = name
         self.family, self.params = CONFIGS[name]
+        self.full_history = self.family in ("r195_context_tree", "r195_pessimistic_q")
 
     def prepare(self, df: pd.DataFrame) -> pd.DataFrame:
         day = complete_days(df)

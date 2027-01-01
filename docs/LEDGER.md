@@ -348,6 +348,67 @@ and loses nothing that the `ref` does not already reach.
 
 ## B. Research log (newest first)
 
+### R-195 · 01-01 · NEGATIVE — ten daily strategies (four game-theoretic), and the ranking made like for like
+
+**Direction.** Operator-requested: ten new state-of-the-art strategies, game
+theory or not, applying what was learned; then a check that the evaluation
+compares strategies properly and that each could become a Binance or Bitstamp
+bot. Attacks SIZE and COST: daily decisions, exposure in [0, 1], a shared size
+rule and a 10% band, so only the signal differs. The ten and why each is not a
+duplicate are in the [protocol](../experiments/r195_protocol.md): a bubble-exit
+coordination game (Abreu & Brunnermeier 2003), the disposition effect (Grinblatt
+& Han 2005), belief switching (Brock & Hommes 1998), regret-minimising call
+replication (DeMarzo, Kremer & Mansour 2006), Bayesian context trees, optimal
+switching (Dai, Zhang & Zhu 2010), Thompson probability matching, an
+uptrend-only grid, one-year highs with an ATR trail (Zarattini et al. 2025) and
+pessimistic offline Q-learning (Jin et al. 2021).
+
+**What was done.** Protocol, code and training run were committed (`e72e690`)
+before the holdout. **30 configurations** (ten primaries, twenty neighbours, no
+selection), 96 training and 128 holdout cells with both controls. Six gates, all
+required. Then the README ranking was audited, its protocol corrected
+([`fair_protocol.py`](../experiments/fair_protocol.py)) and all 127 strategies
+rerun on Binance spot, Bitstamp spot and funded futures.
+
+**Result.** From $1,000:
+
+| strategy | validation spot | holdout spot | holdout Bitstamp | holdout ETH | holdout ΔSharpe vs hold |
+|---|---:|---:|---:|---:|---:|
+| bubble exit game | $1,041 | $3,267 | $2,988 | $2,040 | +0.09 [−0.56, +0.76] |
+| minimax call | $910 | $3,037 | $2,994 | $1,378 | −0.03 [−0.38, +0.31] |
+| Thompson matching | $932 | $2,764 | $2,635 | $1,533 | −0.06 [−0.49, +0.38] |
+| pessimistic Q | $826 | $2,576 | $1,902 | $1,287 | +0.02 [−0.79, +0.79] |
+| trend grid | $1,164 | $2,572 | $2,191 | $2,025 | +0.07 [−0.60, +0.75] |
+| optimal switching | $1,040 | $2,404 | $2,333 | $1,178 | −0.18 [−0.95, +0.55] |
+| belief switching | $1,030 | $2,376 | $1,905 | $2,314 | −0.05 [−0.81, +0.60] |
+| context tree | $612 | $2,039 | $932 | $1,251 | −0.31 [−0.61, −0.01] |
+| gains overhang | $1,278 | $2,000 | $1,819 | $2,164 | −0.32 [−0.98, +0.35] |
+| high + trailing stop | $1,086 | $1,487 | $1,444 | $1,406 | −0.48 [−1.52, +0.41] |
+| `buy_and_hold` | $575 | $3,839 | $3,827 | $1,598 | |
+| `kelly_regime_v4` | $1,042 | $3,392 | $2,454 | $2,421 | |
+
+**0 of 10 pass.** The bubble exit game is closest: it passes four gates
+(validation edge, ETH, Bitstamp, plateau) and fails the +0.20 holdout edge and
+the interval. The gains overhang led validation (Sharpe 0.50) and fell to 0.71
+against holding's 1.03, the usual reversal. In the ranking they take places 47
+to 81 of 127, all below holding (33). 25 tests cover them, causality included.
+
+**Evaluation audit.** Four faults, all in
+[VALIDATION.md](VALIDATION.md#the-ranking-was-not-like-for-like-r-195): starts up
+to 13 months apart, no opening position, no funding or slippage, and a broker
+bug that closed solvent funded accounts. Live bots also fetched too few candles
+to repeat their backtests, and three order faults were fixed
+([LIVE.md](LIVE.md#which-strategies-can-become-a-bot-r-195)).
+
+**Verdict.** **NEGATIVE, 0/10 promoted**; none registered, all ranked at the
+operator's request. Different theories on one price series converge on the same
+slow trend exposure, and none beats holding beyond noise. **Holdout counter
++613**, cumulative **~6,497**. The decision rule did not move. The funding fix
+came after the holdout run; no R-195 primary had been closed by that bug. Next
+step: B-06's recorder fetches only the warmup, so its `kelly_regime_v4` record
+can differ from the backtest. Left alone here because changing it breaks the
+forward record's continuity.
+
 ### R-194 · 11-18 · NEGATIVE — three Kelly v4 x transformer hybrids (cross-attention, memory, residual)
 
 **Direction.** Operator-requested, straight after R-193 ("combine the best
@@ -20605,6 +20666,7 @@ trip.
 
 | what | why | ref |
 |---|---|---|
+| Ten standalone daily signals under one sizing rule: bubble-exit game, gains overhang, belief switching, minimax call replication, context tree, optimal switching, Thompson matching, trend grid, one-year high with ATR stop, pessimistic Q-learning | 30 fixed configurations, 224 cells; 0/10 promoted. Best holdout ΔSharpe +0.09 with an interval crossing zero; the validation leader reversed. Do not re-try another long-or-flat daily signal on this one series without new information. | R-195 |
 | Transformer components on `kelly_regime_v4`: nine-instrument cross-attention 4th vote, episodic-memory Kelly-ratio multiplier, zero-initialised residual encoder correction | 9 fixed configurations, 683 cells; 0/3 promoted. The vote is near-inert, the memory's validation lead reverses, and the residual buys return with volatility (R-33). Do not re-try learned overlays on v4 without new information or breadth. | R-194 |
 | Attention allocators on one daily price series: single-head analog attention, multi-head with ridge W_O, ES-trained one-layer transformer encoder (Vaswani 2017) | 9 fixed configurations, 665 cells; 0/3 promoted, all fail all seven gates. A same-sizing linear trailing mean beats every attention family; the encoder learns "mostly long". Do not re-try transformer drift estimators on this one series without new breadth or new information. | R-193 |
 | Five Kelly v4 updates: tracking budget, factor clock, anchor confirmation, robust volatility state, delayed increases | 15 fixed settings, 1,054 financial cells; 0/5 promoted. Robust state has a small positive spot parent effect, below the frozen hurdle; funded interval includes zero. All fail profitable neighborhoods, DSR and both full routes. Do not retune this holdout without new evidence or a materially different mechanism. | R-192 |
@@ -27006,6 +27068,8 @@ Rules that the format exists to enforce:
 Newest first, one bullet per round, same order as section B. The count is
 the running program-level total *after* that round; the increment and its
 justification are in the note.
+
+- **01-01 · ~6,497** — R-195: **+613** =128 holdout cells for ten primaries, twenty neighbours and two controls, +381 cells for the corrected 127-strategy ranking on three markets, +10 reruns after the funding fix, +20 cells pricing each protocol fix, +74 reproductions of `reports/comparison.csv`. No retuning.
 
 - **11-19 · ~5,884** — 117-strategy ranking by profit (operator request; no verdict changed): **+244** full-period cells (122 strategies × 2 markets in `experiments/all_strategies_rank.py`; 5 later excluded as identity-default). All 74 registered results reproduce. At operator request, code for strategies that can't be rebuilt faithfully (63 strategies, 9 controls; 357 `.py`, 25 other files, 6 report folders) was **removed on 11-19, records kept**: ledger paths to them resolve in git history before that commit, and README lists each with its idea and the reason.
 

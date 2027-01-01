@@ -158,6 +158,11 @@ class Strategy:
 
     name: str = "base"
     warmup: int = 0
+    #: True when today's decision depends on everything since the data began
+    #: (learned weights, compounding scores), so that a bot has to fetch all
+    #: of it to decide what the backtest decided. Measured by
+    #: experiments/bot_readiness.py.
+    full_history: bool = False
 
     def prepare(self, df: pd.DataFrame) -> pd.DataFrame:
         return df

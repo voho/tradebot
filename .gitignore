@@ -267,6 +267,9 @@ uv.lock
 !/reports/r194_kelly_transformer/*.json
 !/reports/r194_kelly_transformer/*.png
 !/reports/r194_kelly_transformer/*.md
+# R-195: ten daily strategies.
+!/reports/r195_strategies/
+!/reports/r195_strategies/*.csv
 # All tried strategies ranked under the README table protocol.
 !/reports/all_strategies/
 !/reports/all_strategies/*.csv

@@ -190,3 +190,37 @@ def test_step_falls_back_to_edge_triggered_orders_without_a_target_column():
 
     assert result.target == 1.0
     assert result.order is not None
+
+
+def test_a_full_buy_leaves_room_for_the_fee():
+    df = _df()
+    strat = _FlatGatedStrategy(level=1.0)
+    ex = _FakeExchange(df, base=0.0, quote=1_000.0)
+    step(ex, BotConfig(strategy=strat.name, verbose=False), strat)
+    (_, qty), = ex.orders
+    assert 990 < qty * 100 * (1 + ex.taker_fee) < 1_000
+
+
+def test_an_exit_smaller_than_the_deadband_still_closes_in_full():
+    df = _df()
+    strat = _FlatGatedStrategy(level=0.0)
+    ex = _FakeExchange(df, base=0.5, quote=950.0)  # 5% of equity
+    step(ex, BotConfig(strategy=strat.name, verbose=False), strat)
+    assert ex.orders == [("sell", 0.5)]
+
+
+def test_full_history_strategies_are_given_all_of_it():
+    asked = {}
+
+    class Recorder(_FakeExchange):
+        def fetch_history(self, symbol, bars, minutes=5, progress=False):
+            asked["bars"] = bars
+            return self._candles
+
+    strat = _FlatGatedStrategy()
+    ex = Recorder(_df(), base=0.0, quote=1_000.0)
+    step(ex, BotConfig(strategy=strat.name, verbose=False), strat)
+    assert asked["bars"] == 730 * 288
+    strat.full_history = True
+    step(ex, BotConfig(strategy=strat.name, verbose=False), strat)
+    assert asked["bars"] > 9 * 365 * 288

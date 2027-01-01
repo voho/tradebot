@@ -221,3 +221,14 @@ def test_extended_funding_is_still_a_persistent_cost_after_2023():
     assert (extension > 0).mean() > 0.6
     annualized = extension.mean() * 3 * 365.25
     assert 0.0 < annualized < 0.20, f"unexpected extension funding: {annualized:.2%}"
+
+
+def test_funding_beyond_cash_does_not_kill_an_account_with_open_profit():
+    """R-195: a $34K account was wiped out because only its cash was checked."""
+    broker = PaperBroker(MarketSpec.futures(leverage=5.0), 1_000.0)
+    broker.cash, broker.pos, broker.entry = 10.0, 1.0, 1_000.0
+    broker.apply_funding(0.01, 5_000.0)  # owes $50 against $4,010 of equity
+    assert not broker.dead
+    assert broker.equity(5_000.0) == pytest.approx(3_960.0)
+    broker.apply_funding(1.0, 5_000.0)  # owes more than everything
+    assert broker.dead and broker.equity(5_000.0) == 0.0
