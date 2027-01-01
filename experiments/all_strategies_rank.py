@@ -10,7 +10,7 @@ against ``reports/comparison.csv``, which keeps that older protocol.
 
 Rows:
 - the registered single-asset strategies;
-- the frozen candidates from R-188 and R-190 to R-195;
+- the frozen candidates from R-188 and R-190 to R-196;
 - 44 older candidates (R-28 to R-179) that build from their shipped defaults,
   run on the BTC series alone and read no other file (probed empirically).
 
@@ -145,11 +145,12 @@ def candidates() -> dict[str, str]:
     from experiments.r193_strategies import PRIMARY_NAMES as R193
     from experiments.r194_strategies import PRIMARY_NAMES as R194
     from experiments.r195_strategies import PRIMARY_NAMES as R195
+    from experiments.r196_strategies import PRIMARY_NAMES as R196
     out = {name: label for name, (_, label) in _older_classes().items()}
     out.update({name: "R-188" for name in R188})
     out.update({config[0]: "R-190" for config in CONFIGS})
     for label, names in (("R-191", R191), ("R-192", R192), ("R-193", R193), ("R-194", R194),
-                         ("R-195", R195)):
+                         ("R-195", R195), ("R-196", R196)):
         out.update({name: label for name in names})
     return out
 
@@ -165,7 +166,8 @@ def make(name: str):
         from r188_shared import _cls, frozen_params
         return _cls(name)(**frozen_params()[name])
     module = {"r190": "r190_variations", "r191": "r191_strategies", "r192": "r192_strategies",
-              "r193": "r193_strategies", "r194": "r194_strategies", "r195": "r195_strategies"}[name[:4]]
+              "r193": "r193_strategies", "r194": "r194_strategies", "r195": "r195_strategies",
+              "r196": "r196_strategies"}[name[:4]]
     return __import__(f"experiments.{module}", fromlist=["make_strategy"]).make_strategy(name)
 
 
