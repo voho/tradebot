@@ -117,7 +117,9 @@ class PaperBroker:
         flow = -rate * self.pos * price
         self.cash += flow
         self.funding_paid -= flow  # positive = money out
-        if self.cash < 0.0:
+        # Compare equity, not cash: a position with open profit can owe more
+        # funding than its cash and still be solvent under cross margin.
+        if self.equity(price) < 0.0:
             # funding ate the margin: the position is gone, floor at zero
             self.cash = 0.0
             self.pos = 0.0

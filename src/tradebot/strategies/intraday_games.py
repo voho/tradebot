@@ -144,6 +144,7 @@ class CautiousOptimism(_IntradayCouncil):
     """
 
     name = "cautious_optimism"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()
@@ -177,6 +178,7 @@ class SquintCouncil(_IntradayCouncil):
     """
 
     name = "squint_council"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()
@@ -217,6 +219,7 @@ class NormalHedgeCouncil(_IntradayCouncil):
     """
 
     name = "normalhedge_council"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()
@@ -260,6 +263,7 @@ class SwapRegretCouncil(_IntradayCouncil):
     """
 
     name = "swap_regret_council"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()
@@ -294,6 +298,7 @@ class BlackwellCouncil(_IntradayCouncil):
     """
 
     name = "blackwell_council"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()
@@ -427,6 +432,7 @@ class SleepingCouncil(_IntradayCouncil):
     """
 
     name = "sleeping_council"
+    full_history = True
 
     def _reset(self) -> None:
         super()._reset()

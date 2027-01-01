@@ -1,14 +1,16 @@
 #!/usr/bin/env python
 """Rank every reproducible strategy tried in this repo, by profit.
 
-One dataset and one protocol for all rows: the README comparison table's.
-That means full history (``btcusd_spot_5m.csv.gz``), $1,000, 0.10% spot and
-0.05% futures at 5x on the spot series ("spot (perp proxy)"), no slippage.
+One dataset and one protocol for all rows, in ``experiments/fair_protocol.py``:
+BTC 5-minute bars, warmed up on 2015-2016, a fresh $1,000 on 2017-01-01, 1bp
+slippage, and three markets: Binance spot (0.10%), Bitstamp spot (0.40%) and 5x
+futures (0.05%) with funding charged. Until R-195 every strategy started cold
+and futures paid no funding; ``--reproduce`` still checks the registered rows
+against ``reports/comparison.csv``, which keeps that older protocol.
 
 Rows:
-- the 37 registered single-asset strategies. Each is rerun here and must
-  reproduce its row in ``reports/comparison.csv``;
-- 36 frozen candidates from R-188 and R-190 to R-194;
+- the registered single-asset strategies;
+- the frozen candidates from R-188 and R-190 to R-195;
 - 44 older candidates (R-28 to R-179) that build from their shipped defaults,
   run on the BTC series alone and read no other file (probed empirically).
 
@@ -39,15 +41,17 @@ import pandas as pd
 from tradebot.broker import MarketSpec
 from tradebot.data import load_ohlcv_csv
 from tradebot.engine import run_backtest
-from tradebot.inference import (daily_returns, max_drawdown_from_returns,
+from experiments.fair_protocol import MARKETS, funding_series, load_btc, run_fair
+from tradebot.inference import (annualized_sharpe, daily_returns, max_drawdown_from_returns,
                                 paired_bootstrap, stationary_bootstrap_indices,
                                 total_log_return)
 from tradebot.metrics import compute_metrics
 
 OUT = ROOT / "reports/all_strategies"
 FULL_HISTORY = ROOT / "data/btcusd_spot_5m.csv.gz"
-MARKETS = {"spot": MarketSpec.spot(fee_rate=0.001),
-           "futures_5x": MarketSpec.futures(leverage=5.0, fee_rate=0.0005)}
+COMPARISON_MARKETS = {"spot": MarketSpec.spot(fee_rate=0.001),
+                      "futures_5x": MarketSpec.futures(leverage=5.0, fee_rate=0.0005)}
+HOLDOUT = pd.Timestamp("2023-01-01", tz="UTC")
 BENCHMARK = "buy_and_hold"
 R188 = ("robust_kelly", "coin_betting", "level_k", "focal_levels", "mfg_crowding",
         "noise_area_breakout", "intraday_momentum", "session_drift",
@@ -140,10 +144,12 @@ def candidates() -> dict[str, str]:
     from experiments.r192_strategies import PRIMARY_NAMES as R192
     from experiments.r193_strategies import PRIMARY_NAMES as R193
     from experiments.r194_strategies import PRIMARY_NAMES as R194
+    from experiments.r195_strategies import PRIMARY_NAMES as R195
     out = {name: label for name, (_, label) in _older_classes().items()}
     out.update({name: "R-188" for name in R188})
     out.update({config[0]: "R-190" for config in CONFIGS})
-    for label, names in (("R-191", R191), ("R-192", R192), ("R-193", R193), ("R-194", R194)):
+    for label, names in (("R-191", R191), ("R-192", R192), ("R-193", R193), ("R-194", R194),
+                         ("R-195", R195)):
         out.update({name: label for name in names})
     return out
 
@@ -159,24 +165,28 @@ def make(name: str):
         from r188_shared import _cls, frozen_params
         return _cls(name)(**frozen_params()[name])
     module = {"r190": "r190_variations", "r191": "r191_strategies", "r192": "r192_strategies",
-              "r193": "r193_strategies", "r194": "r194_strategies"}[name[:4]]
+              "r193": "r193_strategies", "r194": "r194_strategies", "r195": "r195_strategies"}[name[:4]]
     return __import__(f"experiments.{module}", fromlist=["make_strategy"]).make_strategy(name)
 
 
-_DF = None
+_DF = _FUNDING = None
 
 
 def one(job):
-    global _DF
+    global _DF, _FUNDING
     name, market = job
     if _DF is None:
-        _DF = load_ohlcv_csv(FULL_HISTORY)
-    result = run_backtest(make(name), _DF, MARKETS[market], 1_000.0, data_label="real")
-    m = compute_metrics(result)
+        _DF = load_btc()
+        _FUNDING = funding_series(_DF.index)
+    result = run_fair(make(name), _DF, MARKETS[market], funding=_FUNDING)
+    m, returns = compute_metrics(result), daily_returns(result.equity)
+    since = (1_000.0 * m.final_balance / result.equity.loc[:HOLDOUT].iloc[-1]
+             if result.equity.loc[:HOLDOUT].iloc[-1] > 0 else 0.0)
     row = dict(strategy=name, market=market, final_balance=m.final_balance,
-               num_trades=m.num_trades, max_drawdown_pct=m.max_drawdown_pct,
-               sharpe=m.sharpe, liquidated=bool(m.liquidated))
-    return row, daily_returns(result.equity).rename(f"{name}|{market}")
+               since_2023=since, num_trades=m.num_trades, fills=len(result.fills),
+               max_drawdown_pct=m.max_drawdown_pct,
+               sharpe=annualized_sharpe(returns.to_numpy()), liquidated=bool(m.liquidated))
+    return row, returns.rename(f"{name}|{market}")
 
 
 def _read_curves() -> pd.DataFrame:
@@ -213,16 +223,21 @@ def run(workers: int, add: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     return frame, curves
 
 
-def reference_check(frame: pd.DataFrame) -> pd.DataFrame:
-    """Every registered row must reproduce the committed comparison table."""
+def _comparison_balance(key) -> float:
+    global _DF
+    if _DF is None:
+        _DF = load_ohlcv_csv(FULL_HISTORY)
+    return run_backtest(make(key[0]), _DF, COMPARISON_MARKETS[key[1]], 1_000.0).final_balance
+
+
+def reproduce(workers: int) -> pd.DataFrame:
+    """Every registered row must still reproduce reports/comparison.csv."""
     table = pd.read_csv(ROOT / "reports/comparison.csv").set_index(["strategy", "market"])
-    mine = frame.set_index(["strategy", "market"])
-    rows = []
-    for key in table.index:
-        a, b = mine.loc[key, "final_balance"], table.loc[key, "final_balance"]
-        rows.append(dict(strategy=key[0], market=key[1], rerun=a, committed=b,
-                         ok=abs(a - b) <= max(1.0, 1e-6 * abs(b))))
-    check = pd.DataFrame(rows)
+    with ProcessPoolExecutor(workers) as pool:
+        mine = list(pool.map(_comparison_balance, table.index))
+    check = pd.DataFrame([dict(strategy=k[0], market=k[1], rerun=a, committed=b,
+                               ok=abs(a - b) <= max(1.0, 1e-6 * abs(b)))
+                          for k, a, b in zip(table.index, mine, table.final_balance)])
     check.to_csv(OUT / "reproduction_check.csv", index=False)
     return check
 
@@ -249,13 +264,16 @@ def build(frame: pd.DataFrame, curves: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for name, group in frame.groupby("strategy"):
         g = group.set_index("market")
-        best = g.final_balance.idxmax()
+        # Bitstamp is the same spot bet at a higher fee, so it never picks the market.
+        best = g.final_balance[["spot", "futures_5x"]].idxmax()
         rows.append(dict(
             strategy=name, origin=labels.get(name, "registered"),
             status=(f"evaluated, {verdict.get(labels[name].split()[0], 'NEGATIVE')}"
                     if name in labels else "registered"),
-            spot=g.loc["spot", "final_balance"], futures_5x=g.loc["futures_5x", "final_balance"],
+            spot=g.loc["spot", "final_balance"], bitstamp=g.loc["bitstamp", "final_balance"],
+            futures_5x=g.loc["futures_5x", "final_balance"],
             profit=g.loc[best, "final_balance"] - 1_000.0, best_market=best,
+            profit_since_2023=g.loc[best, "since_2023"] - 1_000.0, sharpe=g.loc[best, "sharpe"],
             max_dd=g.loc[best, "max_drawdown_pct"], trades=int(g.loc[best, "num_trades"])))
     ranked = pd.DataFrame(rows).merge(intervals(curves, list(frame.strategy.unique())), on="strategy")
     ranked = ranked.sort_values("profit", ascending=False).reset_index(drop=True)
@@ -277,11 +295,13 @@ def source_path(name: str) -> str:
 
 
 def markdown(ranked: pd.DataFrame) -> str:
-    lines = ["| # | strategy | from | profit | spot | futures 5x | max drawdown |",
-             "|---:|---|---|---:|---:|---:|---:|"]
+    lines = ["| # | strategy | from | profit | Sharpe | profit since 2023 | max drawdown "
+             "| Binance spot | Bitstamp spot | futures 5x |",
+             "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for r in ranked.itertuples():
         lines.append(f"| {r.rank} | [{r.strategy}]({source_path(r.strategy)}) | {r.origin} | "
-                     f"{money(r.profit)} | {money(r.spot)} | {money(r.futures_5x)} | {r.max_dd:.0f}% |")
+                     f"{money(r.profit)} | {r.sharpe:.2f} | {money(r.profit_since_2023)} | "
+                     f"{r.max_dd:.0f}% | {money(r.spot)} | {money(r.bitstamp)} | {money(r.futures_5x)} |")
     return "\n".join(lines)
 
 
@@ -303,17 +323,19 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--reuse", action="store_true", help="rebuild from saved runs")
     parser.add_argument("--add", action="store_true", help="run only strategies missing from saved runs")
+    parser.add_argument("--reproduce", action="store_true",
+                        help="only check the registered rows against reports/comparison.csv")
     args = parser.parse_args()
+    if args.reproduce:
+        check = reproduce(args.workers)
+        print(check[~check.ok].to_string(index=False) if not check.ok.all()
+              else f"all {len(check)} registered rows reproduce reports/comparison.csv")
+        sys.exit(not check.ok.all())
     if args.reuse:
-        frame = pd.read_csv(OUT / "runs.csv")
-        curves = _read_curves()
+        frame, curves = pd.read_csv(OUT / "runs.csv"), _read_curves()
     else:
         frame, curves = run(args.workers, args.add)
     frame = frame[frame.strategy.isin([*registered(), *candidates()])]
-    check = reference_check(frame)
-    if not check.ok.all():
-        print("Registered rows that do NOT reproduce reports/comparison.csv:")
-        print(check[~check.ok].to_string(index=False))
     ranked = build(frame, curves)
     table = markdown(ranked)
     (OUT / "table.md").write_text(table + "\n")

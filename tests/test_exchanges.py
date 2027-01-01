@@ -397,3 +397,17 @@ def test_drop_forming_candle_removes_the_open_bar():
 
 def test_balance_equity():
     assert Balance(base=2.0, quote=100.0).equity(50.0) == 200.0
+
+
+def test_binance_quantity_is_rounded_down_to_the_lot_size(monkeypatch):
+    """Binance answers -1013 LOT_SIZE to a BTCUSDT quantity finer than 0.00001."""
+    ex = BinanceSpot(api_key="KEY", api_secret="SECRET", dry_run=False)
+    sent = {}
+    monkeypatch.setattr(ex, "_get", lambda path, params=None, signed=False: (
+        {"price": "50000"} if "ticker" in path else
+        {"symbols": [{"filters": [{"filterType": "LOT_SIZE", "stepSize": "0.00001000"}]}]}))
+    monkeypatch.setattr(ex, "_post", lambda path, params: sent.update(params) or {"orderId": 1})
+    assert ex.place_market_order("BTCUSDT", "buy", 0.123456789).qty == 0.12345
+    assert sent["quantity"].rstrip("0") == "0.12345"
+    with pytest.raises(ValueError, match="lot size"):
+        ex.place_market_order("BTCUSDT", "buy", 0.000001)

@@ -22,6 +22,8 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass
 
+import pandas as pd
+
 from tradebot.broker import MarketSpec
 from tradebot.exchanges.base import Exchange
 from tradebot.live import LiveAccount, compute_signal
@@ -35,6 +37,14 @@ class BotConfig:
     minutes: int = 5
     #: extra bars fetched beyond the strategy's warmup, for indicator stability
     warmup_slack: int = 500
+    #: fetch at least this much. A latched position can be older than the
+    #: warmup: on the warmup alone kelly_regime_v4 held a different position
+    #: from its backtest on 20% of sampled bars, and on two years on none
+    #: (experiments/bot_readiness.py).
+    history_days: int = 730
+    #: first candle for strategies marked ``full_history``, as in the ranking.
+    #: Binance lists BTCUSDT only from August 2017; Bitstamp has all of it.
+    history_start: str = "2015-01-01"
     #: don't trade unless the position needs to move by this fraction of equity
     min_rebalance: float = 0.10
     #: refuse orders below the venue's minimum notional
@@ -85,7 +95,11 @@ def raw_desired_target(strategy: Strategy, candles) -> float | None:
 
 def step(exchange: Exchange, config: BotConfig, strategy: Strategy) -> StepResult:
     """Run one decision cycle. Returns what was decided and why."""
-    bars = strategy.warmup + config.warmup_slack
+    bars = max(strategy.warmup + config.warmup_slack,
+               config.history_days * 24 * 60 // config.minutes)
+    if strategy.full_history:
+        age = pd.Timestamp.now(tz="UTC") - pd.Timestamp(config.history_start, tz="UTC")
+        bars = max(bars, int(age / pd.Timedelta(minutes=config.minutes)))
     candles = exchange.fetch_history(config.symbol, bars=bars,
                                      minutes=config.minutes,
                                      progress=config.verbose)
@@ -123,7 +137,8 @@ def step(exchange: Exchange, config: BotConfig, strategy: Strategy) -> StepResul
 
     delta_frac = target - current
     delta_notional = delta_frac * equity
-    if abs(delta_frac) < config.min_rebalance:
+    closing = target == 0.0 and current > 0.0  # the backtest always closes in full
+    if abs(delta_frac) < config.min_rebalance and not closing:
         return StepResult(target, current, equity, price, None,
                           f"inside deadband ({delta_frac:+.3f})")
     if abs(delta_notional) < config.min_notional:
@@ -131,9 +146,13 @@ def step(exchange: Exchange, config: BotConfig, strategy: Strategy) -> StepResul
                           f"below min notional (${abs(delta_notional):.2f})")
 
     side = "buy" if delta_frac > 0 else "sell"
+    if side == "buy":
+        # Leave room for the fee and a 0.1% price move, or a venue rejects
+        # the order for insufficient funds whenever the target is fully long.
+        delta_notional = min(delta_notional, balance.quote * (1 - exchange.taker_fee - 0.001))
     qty = abs(delta_notional) / price
     if side == "sell":
-        qty = min(qty, balance.base)  # never sell more than we hold
+        qty = balance.base if closing else min(qty, balance.base)
     result = exchange.place_market_order(config.symbol, side, qty)
     if config.verbose:
         tag = "DRY RUN" if getattr(result, "dry_run", False) else "LIVE"

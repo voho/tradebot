@@ -8,6 +8,7 @@ import json
 import time
 import urllib.parse
 import urllib.request
+from decimal import Decimal
 
 import pandas as pd
 
@@ -118,6 +119,16 @@ class BinanceSpot(Exchange):
                 return symbol[: -len(quote)], quote
         raise ValueError(f"cannot split {symbol!r} into base/quote")
 
+    def _round_to_lot(self, symbol: str, qty: float) -> Decimal:
+        """Round down to the pair's lot size; Binance rejects any finer quantity."""
+        info = self._get("/api/v3/exchangeInfo", {"symbol": symbol})
+        filters = {f["filterType"]: f for f in info["symbols"][0]["filters"]}
+        step = Decimal(filters["LOT_SIZE"]["stepSize"])
+        quantity = Decimal(str(qty)) // step * step
+        if quantity <= 0:
+            raise ValueError(f"{qty} is below the {symbol} lot size of {step}")
+        return quantity
+
     def place_market_order(self, symbol: str, side: str, qty: float) -> OrderResult:
         side = side.upper()
         if side not in ("BUY", "SELL"):
@@ -125,10 +136,11 @@ class BinanceSpot(Exchange):
         if qty <= 0:
             raise ValueError("qty must be positive")
         price = float(self._get("/api/v3/ticker/price", {"symbol": symbol})["price"])
+        quantity = self._round_to_lot(symbol, qty)
         if self.dry_run:
-            return OrderResult(side=side.lower(), qty=qty, price=price, dry_run=True)
+            return OrderResult(side=side.lower(), qty=float(quantity), price=price, dry_run=True)
         raw = self._post("/api/v3/order", {"symbol": symbol, "side": side,
                                            "type": "MARKET",
-                                           "quantity": f"{qty:.8f}".rstrip("0")})
-        return OrderResult(side=side.lower(), qty=qty, price=price, dry_run=False,
+                                           "quantity": f"{quantity:f}"})
+        return OrderResult(side=side.lower(), qty=float(quantity), price=price, dry_run=False,
                            venue_order_id=str(raw.get("orderId", "")), raw=raw)

@@ -30,6 +30,44 @@ The rest of this document is the evidence behind that protocol: the
 walk-forward split, the intervals and deflation, the Monte Carlo stress
 windows, the ETH replication, the harness audit, and funding.
 
+## The ranking was not like for like (R-195)
+
+Checked on 2027-01-01 because the operator asked whether strategies were being
+compared properly. In the README ranking they were not. Final balance on 5x
+futures as each fix is added:
+
+| strategy | old ranking | same start | opening position | 1bp slippage | funding |
+|---|---:|---:|---:|---:|---:|
+| `kelly_regime_v12_cppi_conservative` | $2,321K | $1,107K | $1,032K | $1,001K | **$45.5K** |
+| `kelly_regime_v4` | $156K | $142K | $161K | $157K | **$75.8K** |
+| `r191_sticky_expert` | $24.8K | $104K | $108K | $107K | **$44.5K** |
+| `r193_attention` | $9.2K | $29.7K | $30.8K | $30.1K | **$14.5K** |
+
+1. **Unequal start.** All accounts opened on 2017-01-01, but each strategy could
+   trade only after its warmup: at once for `buy_and_hold`, after 80 days for
+   v4, after 252 days for R-191 and R-193. BTC rose more than fourfold in that
+   time. Everyone now warms up on 2015-2016 prices.
+2. **Opening position.** Most strategies order only when their target changes, so
+   one that was already long when the account opened stayed out until the next
+   change. `window.run_period` still does this. R-190 to R-194 did not.
+3. **No funding and no slippage** on futures. This was documented but not charged.
+4. **A funding bug.** `PaperBroker.apply_funding` closed an account when funding
+   exceeded its *cash*, ignoring open profit, and wiped out a $34K account
+   holding 1.15x. Fixed, with a test. It affected seven rows of the new ranking
+   and none of the published ones, which had no funding.
+
+**Effect.** 32 of 126 strategies beat holding on profit, against 48 of 116
+before, and the better market is now spot for most. At Bitstamp's 0.40% one
+does (`r191_sticky_expert`), with a 75% drawdown. The old and new orders
+correlate at about 0.9, so the broad picture stands, but single places moved by up to 74.
+No strategy's growth interval against holding excludes zero, before or after.
+
+**Still true.** One price path, a holdout read thousands of times, and a ranking
+whose winner is the best of 127. `tradebot run` and
+`reports/comparison.csv` keep the older protocol so that earlier rounds stay
+reproducible (`all_strategies_rank.py --reproduce`: all 74 rows match).
+No round's verdict changes, because verdicts come from each round's own test.
+
 ## Walk-forward validation
 
 The comparison table ranks strategies on the **whole** 2017–2026 history.
