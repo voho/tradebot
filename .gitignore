@@ -270,6 +270,8 @@ uv.lock
 # R-195: ten daily strategies.
 !/reports/r195_strategies/
 !/reports/r195_strategies/*.csv
+!/reports/r196_strategies/
+!/reports/r196_strategies/*.csv
 # All tried strategies ranked under the README table protocol.
 !/reports/all_strategies/
 !/reports/all_strategies/*.csv

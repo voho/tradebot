@@ -126,3 +126,23 @@ r195_thompson_matching,72576,0.1,2 years,0.0
 r195_trend_grid,72576,0.0,warmup,
 r195_high_trailing_stop,72576,0.1,2 years,0.0
 r195_pessimistic_q,72576,0.4,full history,0.45
+r196_ratchet_floor,72576,0.35,full history,0.2
+r196_rolling_drawdown,72576,0.3,full history,0.1
+r196_expectile_multiplier,72576,0.4,full history,0.15
+r196_tail_index_multiplier,72576,0.5,full history,0.15
+r196_hurst_moments,72576,0.15,full history,0.15
+r196_kelly_drawdown,72576,0.4,full history,0.05
+r196_option_floor,72576,0.1,2 years,0.0
+r196_response_trend,72576,0.0,warmup,
+r196_tstat_vote,72576,0.05,2 years,0.0
+r196_l1_trend,72576,0.0,warmup,
+r196_horizon_grid,72576,0.0,warmup,
+r196_trend_continuity,72576,0.05,2 years,0.0
+r196_model_averaging,72576,0.0,warmup,
+r196_work_function,72576,0.75,2 years,0.0
+r196_lazy_leader,72576,0.8,2 years,0.0
+r196_restarting_coin_betting,72576,0.1,2 years,0.0
+r196_risk_averse_expert,72576,0.55,2 years,0.0
+r196_expert_library,72576,0.65,2 years,0.0
+r196_optimistic_expert,72576,0.45,2 years,0.0
+r196_evidence_switch,72576,0.65,2 years,0.0

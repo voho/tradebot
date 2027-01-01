@@ -471,11 +471,12 @@ class DailyRefinement(Strategy):
     the cushion rules, as in their parent."""
 
     warmup = WARMUP_DAYS * 288
-    full_history = True  # most paths are recursive; bot_readiness.py measures it
 
     def __init__(self, name: str) -> None:
         self.name = name
         self.family, self.params = CONFIGS[name]
+        # A paper account's high remembers its whole path (bot_readiness.py).
+        self.full_history = self.family in PRIMARY_NAMES[:6]
 
     def prepare(self, df: pd.DataFrame) -> pd.DataFrame:
         day = complete_days(df)
