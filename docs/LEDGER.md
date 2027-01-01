@@ -403,7 +403,7 @@ to repeat their backtests, and three order faults were fixed
 **Verdict.** **NEGATIVE, 0/10 promoted**; none registered, all ranked at the
 operator's request. Different theories on one price series converge on the same
 slow trend exposure, and none beats holding beyond noise. **Holdout counter
-+613**, cumulative **~6,497**. The decision rule did not move. The funding fix
++621**, cumulative **~6,505**. The decision rule did not move. The funding fix
 came after the holdout run; no R-195 primary had been closed by that bug. Next
 step: B-06's recorder fetches only the warmup, so its `kelly_regime_v4` record
 can differ from the backtest. Left alone here because changing it breaks the
@@ -27069,7 +27069,7 @@ Newest first, one bullet per round, same order as section B. The count is
 the running program-level total *after* that round; the increment and its
 justification are in the note.
 
-- **01-01 · ~6,497** — R-195: **+613** =128 holdout cells for ten primaries, twenty neighbours and two controls, +381 cells for the corrected 127-strategy ranking on three markets, +10 reruns after the funding fix, +20 cells pricing each protocol fix, +74 reproductions of `reports/comparison.csv`. No retuning.
+- **01-01 · ~6,505** — R-195: **+621** =128 holdout cells for ten primaries, twenty neighbours and two controls, +381 cells for the corrected 127-strategy ranking on three markets, +10 reruns after the funding fix, +8 after review found that the two CPPI rules aged their floor during the warmup, +20 cells pricing each protocol fix, +74 reproductions of `reports/comparison.csv`. No retuning.
 
 - **11-19 · ~5,884** — 117-strategy ranking by profit (operator request; no verdict changed): **+244** full-period cells (122 strategies × 2 markets in `experiments/all_strategies_rank.py`; 5 later excluded as identity-default). All 74 registered results reproduce. At operator request, code for strategies that can't be rebuilt faithfully (63 strategies, 9 controls; 357 `.py`, 25 other files, 6 report folders) was **removed on 11-19, records kept**: ledger paths to them resolve in git history before that commit, and README lists each with its idea and the reason.
 

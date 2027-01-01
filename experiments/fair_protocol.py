@@ -38,6 +38,8 @@ MARKETS = {
 # already suits them. An old warmup order is not a standing wish of theirs.
 POSITION_GATED = ("macd_rsi", "rsi_reversion", "r128_conservative_ev_band",
                   "r128_novel_adaptive_band")
+# Their floor grows from the first callback, so they must not see the warmup.
+ACCOUNT_CLOCK = ("kelly_regime_v12_cppi_conservative", "kelly_regime_v12_cppi_hurst")
 
 
 def load_btc() -> pd.DataFrame:
@@ -68,6 +70,8 @@ class StartInSync(Strategy):
         return self.inner.prepare(df)
 
     def on_bar(self, ctx) -> None:
+        if ctx.i < self.start and self.name in ACCOUNT_CLOCK:
+            return
         self.inner.on_bar(ctx)
         if ctx.i > self.start:
             return

@@ -42,8 +42,9 @@ class BotConfig:
     #: from its backtest on 20% of sampled bars, and on two years on none
     #: (experiments/bot_readiness.py).
     history_days: int = 730
-    #: first candle for strategies marked ``full_history``
-    history_start: str = "2017-01-01"
+    #: first candle for strategies marked ``full_history``, as in the ranking.
+    #: Binance lists BTCUSDT only from August 2017; Bitstamp has all of it.
+    history_start: str = "2015-01-01"
     #: don't trade unless the position needs to move by this fraction of equity
     min_rebalance: float = 0.10
     #: refuse orders below the venue's minimum notional

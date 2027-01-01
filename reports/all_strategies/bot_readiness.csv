@@ -1,18 +1,18 @@
 strategy,warmup_bars,wrong_on_warmup,candles,wrong_on_2 years
 attrition_reversion,1300,0.0,warmup,
-blackwell_council,23050,0.6,full history,0.15
+blackwell_council,23050,0.5,full history,0.4
 buy_and_hold,0,,ready,
 camouflage_flow,2200,0.0,warmup,
-cautious_optimism,23050,0.45,full history,0.3
-champions_council,28810,0.05,2 years,0.0
-defensive_forecast,23050,0.15,2 years,0.0
+cautious_optimism,23050,0.5,full history,0.25
+champions_council,28810,0.0,warmup,
+defensive_forecast,23050,0.2,2 years,0.0
 elliott_wave,3000,0.0,warmup,
-elliott_wave_zigzag,0,0.3,2 years,0.0
+elliott_wave_zigzag,0,0.15,2 years,0.0
 flow_regime,2300,0.0,warmup,
-game_council,3100,0.05,2 years,0.0
-game_switch,3000,0.0,warmup,
+game_council,3100,0.0,warmup,
+game_switch,3000,0.1,full history,0.1
 harsanyi_crowd,1300,0.0,warmup,
-hedge_experts,2500,0.8,2 years,0.0
+hedge_experts,2500,0.7,2 years,0.0
 kelly_regime,28810,0.0,warmup,
 kelly_regime_ev,23050,0.2,2 years,0.0
 kelly_regime_ev_fast,23050,0.2,2 years,0.0
@@ -21,50 +21,50 @@ kelly_regime_v3,28810,0.1,2 years,0.0
 kelly_regime_v4,23050,0.2,2 years,0.0
 macd_cross,150,,ready,
 macd_rsi,150,,ready,
-minimax_council,23050,0.05,2 years,0.0
+minimax_council,23050,0.1,2 years,0.0
 minority_oracle,2500,0.0,warmup,
-nash_council,23050,0.15,2 years,0.0
-normalhedge_council,23050,0.25,full history,0.3
+nash_council,23050,0.25,2 years,0.0
+normalhedge_council,23050,0.4,full history,0.25
 overshoot_fade,600,0.0,warmup,
 qre_council,23050,0.0,warmup,
 regret_grid,2000,0.0,warmup,
-replicator_book,2200,0.4,2 years,0.0
+replicator_book,2200,0.3,2 years,0.0
 rsi_reversion,150,,ready,
-sleeping_council,23050,0.55,full history,0.45
-squint_council,23050,0.95,full history,0.5
+sleeping_council,23050,0.75,full history,0.35
+squint_council,23050,0.95,full history,0.4
 stealth_trend,2200,0.15,2 years,0.0
-swap_regret_council,23050,0.5,full history,0.35
+swap_regret_council,23050,0.55,full history,0.3
 tft_trend,1300,0.0,warmup,
-universal_kelly,2000,0.0,warmup,
-eprocess_regime,28810,0.35,2 years,0.0
+universal_kelly,2000,0.05,2 years,0.0
+eprocess_regime,28810,0.25,2 years,0.0
 kelly_regime_v5_bayes,1300,0.0,warmup,
 kelly_regime_v5_damp,23050,0.15,2 years,0.0
 kelly_regime_v6_state_kelly,77760,0.1,2 years,0.0
 kelly_regime_v7_crra,23050,0.0,warmup,
 kelly_regime_v7_ddcap,77760,0.1,2 years,0.0
 kelly_regime_v8_ladder_bag,32266,0.15,2 years,0.0
-kelly_regime_v8_uncertainty_shrink,32266,0.25,2 years,0.0
-kelly_regime_v11_robust_ladder,25354,0.2,2 years,0.0
+kelly_regime_v8_uncertainty_shrink,32266,0.05,2 years,0.0
+kelly_regime_v11_robust_ladder,25354,0.1,2 years,0.0
 kelly_regime_v12_cppi_conservative,23050,,must save state,
 kelly_regime_v12_cppi_hurst,23050,,must save state,
 kelly_regime_v58_relvol,23050,0.3,2 years,0.0
-kelly_regime_r60_cusum_vote,23050,0.15,2 years,0.0
-kelly_regime_v61_zscore_reversion,2026,0.05,2 years,0.0
+kelly_regime_r60_cusum_vote,23050,0.05,2 years,0.0
+kelly_regime_v61_zscore_reversion,2026,0.1,2 years,0.0
 kelly_regime_v61_hurst_gated_reversion,17578,0.0,warmup,
-r62_conservative_voltarget_only,23050,0.4,2 years,0.0
+r62_conservative_voltarget_only,23050,0.25,2 years,0.0
 r62_novel_vote_constant_exposure,23050,0.0,warmup,
 r64_novel_gp_aim_partial_adjustment,23050,0.2,2 years,0.0
-r64_conservative_trade_to_boundary,23050,0.25,2 years,0.0
+r64_conservative_trade_to_boundary,23050,0.3,2 years,0.0
 r66_novel_scaled_band,23050,0.2,2 years,0.0
-r66_conservative_snap_to_flat,23050,0.25,2 years,0.0
-r80_conservative_hitrate_confirm,23050,0.2,2 years,0.0
+r66_conservative_snap_to_flat,23050,0.3,2 years,0.0
+r80_conservative_hitrate_confirm,23050,0.25,2 years,0.0
 kelly_regime_v80_metalabel,86410,0.1,2 years,0.0
 r84_conservative_volume_confirm,23050,0.2,2 years,0.0
 kelly_regime_v4_aci_conservative,23050,0.2,2 years,0.0
-kelly_regime_aci_conformal,23050,0.0,warmup,
+kelly_regime_aci_conformal,23050,0.2,full history,0.05
 r93_gz_scaled_kelly,23050,,must save state,
-kelly_regime_v4_jackknife_causal,23050,0.1,full history,0.1
-r125_novel_cvar_kelly,113760,0.15,2 years,0.0
+kelly_regime_v4_jackknife_causal,23050,0.15,full history,0.3
+r125_novel_cvar_kelly,113760,0.25,2 years,0.0
 r128_conservative_ev_band,2500,,ready,
 r128_novel_adaptive_band,2500,,ready,
 r129_conservative_per_expert_band,2500,,must save state,
@@ -74,12 +74,12 @@ r131_conservative_turnover_band,23050,0.2,2 years,0.0
 r131_novel_turnover_throttle,23050,0.2,2 years,0.0
 r133_conservative_turnover_band,23050,0.2,2 years,0.0
 r133_novel_turnover_throttle,23050,0.2,2 years,0.0
-r136_conservative_har_rv_scale,23050,0.2,2 years,0.0
-elliott_confidence_kelly_v4,23050,0.15,2 years,0.0
+r136_conservative_har_rv_scale,23050,0.1,2 years,0.0
+elliott_confidence_kelly_v4,23050,0.25,2 years,0.0
 r177_conservative_signed_vote,23050,0.0,warmup,
 r177_novel_state_kelly_short,77760,0.2,2 years,0.0
-r179_conservative_meta_veto,23050,0.2,full history,0.4
-r179_novel_meta_sigmoid,23050,0.4,2 years,0.0
+r179_conservative_meta_veto,23050,0.25,full history,0.25
+r179_novel_meta_sigmoid,23050,0.35,full history,0.15
 robust_kelly,25930,0.0,warmup,
 coin_betting,11520,0.35,2 years,0.0
 level_k,864,0.0,warmup,
@@ -100,29 +100,29 @@ r190_base_b05,28810,0.0,warmup,
 r190_base_b10,28810,0.0,warmup,
 r190_base_b20,28810,0.0,warmup,
 r190_blend_b10,28810,0.05,2 years,0.0
-r191_cost_proximal,72576,0.35,2 years,0.0
+r191_cost_proximal,72576,0.4,2 years,0.0
 r191_conformal_tail,72576,0.3,2 years,0.0
-r191_cost_olmar,72576,0.2,2 years,0.0
-r191_sticky_expert,72576,0.55,2 years,0.0
-r191_robust_growth,72576,0.35,2 years,0.0
+r191_cost_olmar,72576,0.25,2 years,0.0
+r191_sticky_expert,72576,0.65,2 years,0.0
+r191_robust_growth,72576,0.3,2 years,0.0
 r192_tracking_budget,23050,0.2,2 years,0.0
 r192_factor_clock,23050,0.2,2 years,0.0
 r192_anchor_confirm,23050,0.2,2 years,0.0
-r192_robust_state,23050,0.25,2 years,0.0
+r192_robust_state,23050,0.2,2 years,0.0
 r192_confirm_increase,23050,0.2,2 years,0.0
-r193_attention,72576,0.8,full history,0.65
-r193_multihead,72576,0.9,full history,0.8
-r193_transformer,72576,0.7,full history,0.6
-r194_panel_cross_attention,23050,0.65,2 years,0.0
-r194_kelly_episodic_memory,23050,0.55,full history,0.45
-r194_residual_transformer,23050,0.5,full history,0.25
+r193_attention,72576,1.0,full history,0.75
+r193_multihead,72576,1.0,full history,0.95
+r193_transformer,72576,0.95,full history,0.65
+r194_panel_cross_attention,23050,0.4,2 years,0.0
+r194_kelly_episodic_memory,23050,0.5,full history,0.25
+r194_residual_transformer,23050,0.5,full history,0.4
 r195_bubble_exit_game,72576,0.0,warmup,
-r195_gains_overhang,72576,0.05,2 years,0.0
+r195_gains_overhang,72576,0.0,warmup,
 r195_belief_switching,72576,0.15,2 years,0.0
 r195_minimax_call,72576,0.15,2 years,0.0
-r195_context_tree,72576,0.85,full history,0.85
-r195_optimal_switching,72576,0.05,2 years,0.0
-r195_thompson_matching,72576,0.0,warmup,
+r195_context_tree,72576,0.85,full history,0.75
+r195_optimal_switching,72576,0.0,warmup,
+r195_thompson_matching,72576,0.1,2 years,0.0
 r195_trend_grid,72576,0.0,warmup,
-r195_high_trailing_stop,72576,0.0,warmup,
-r195_pessimistic_q,72576,0.2,full history,0.35
+r195_high_trailing_stop,72576,0.1,2 years,0.0
+r195_pessimistic_q,72576,0.4,full history,0.45

@@ -223,4 +223,4 @@ def test_full_history_strategies_are_given_all_of_it():
     assert asked["bars"] == 730 * 288
     strat.full_history = True
     step(ex, BotConfig(strategy=strat.name, verbose=False), strat)
-    assert asked["bars"] > 9 * 365 * 288
+    assert asked["bars"] > 11 * 365 * 288

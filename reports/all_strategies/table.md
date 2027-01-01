@@ -1,7 +1,7 @@
 | # | strategy | from | profit | Sharpe | profit since 2023 | max drawdown | Binance spot | Bitstamp spot | futures 5x |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | [kelly_regime_v12_cppi_hurst](experiments/kelly_regime_v12_cppi_hurst.py) | R-46 | $278.7K | 1.12 | $4,561 | 83% | $135.2K | $45.8K | $279.7K |
-| 2 | [kelly_regime_v12_cppi_conservative](experiments/kelly_regime_v12_cppi_conservative.py) | R-46 | $120.2K | 1.21 | $2,641 | 63% | $121.2K | $40.9K | $43.9K |
+| 1 | [kelly_regime_v12_cppi_hurst](experiments/kelly_regime_v12_cppi_hurst.py) | R-46 | $262.2K | 1.11 | $4,561 | 83% | $136.1K | $48.0K | $263.2K |
+| 2 | [kelly_regime_v12_cppi_conservative](experiments/kelly_regime_v12_cppi_conservative.py) | R-46 | $129.1K | 1.22 | $2,641 | 63% | $130.1K | $44.2K | $45.5K |
 | 3 | [r62_novel_vote_constant_exposure](experiments/r62_novel_vote_constant_exposure.py) | R-62 | $112.9K | 1.27 | $2,340 | 59% | $113.9K | $38.7K | $54.7K |
 | 4 | [r191_sticky_expert](experiments/r191_strategies.py) | R-191 | $102.7K | 1.14 | $1,691 | 75% | $103.7K | $84.0K | $44.5K |
 | 5 | [r179_novel_meta_sigmoid](experiments/r179_novel.py) | R-179 | $99.4K | 1.43 | $2,432 | 46% | $100.4K | $40.5K | $99.8K |

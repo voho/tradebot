@@ -38,7 +38,7 @@ futures as each fix is added:
 
 | strategy | old ranking | same start | opening position | 1bp slippage | funding |
 |---|---:|---:|---:|---:|---:|
-| `kelly_regime_v12_cppi_conservative` | $2,321K | $1,107K | $385K | $354K | **$43.9K** |
+| `kelly_regime_v12_cppi_conservative` | $2,321K | $1,107K | $1,032K | $1,001K | **$45.5K** |
 | `kelly_regime_v4` | $156K | $142K | $161K | $157K | **$75.8K** |
 | `r191_sticky_expert` | $24.8K | $104K | $108K | $107K | **$44.5K** |
 | `r193_attention` | $9.2K | $29.7K | $30.8K | $30.1K | **$14.5K** |

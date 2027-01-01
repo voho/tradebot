@@ -55,6 +55,7 @@ class GameSwitch(Strategy):
     """
 
     name = "game_switch"
+    full_history = True
     warmup = 3000
 
     def __init__(self, memory: int = 5, halflife: int = 2880, n_min: int = 200,

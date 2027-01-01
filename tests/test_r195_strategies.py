@@ -93,3 +93,11 @@ def test_funding_covers_the_whole_ranking_period_every_eight_hours():
     funding = funding_series(index)
     assert funding.index.is_monotonic_increasing and not funding.index.has_duplicates
     assert funding.loc[:index[-1]].index.to_series().diff().max() <= pd.Timedelta("16h")
+
+
+def test_cppi_account_clock_starts_with_the_account():
+    from experiments.kelly_regime_v12_cppi_conservative import KellyRegimeV12CPPIConservative as CPPI
+    strategy = CPPI()
+    df = make_ohlcv(np.linspace(100, 300, strategy.warmup + 600))
+    run_fair(strategy, df, MarketSpec.spot(), start=df.index[strategy.warmup + 300])
+    assert strategy._t0 == strategy.warmup + 300

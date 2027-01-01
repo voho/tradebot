@@ -38,13 +38,14 @@ _DF = None
 def one(name: str) -> dict:
     global _DF
     if _DF is None:
-        _DF = load_btc().loc[START:]
+        _DF = load_btc()  # from 2015, exactly what the ranking runs on
     strategy = make(name)
     row = dict(strategy=name, warmup_bars=strategy.warmup)
     if name in ACCOUNT:
         return row | dict(candles=ACCOUNT[name])
     full = strategy.prepare(_DF.copy())["target"].clip(0, 1).to_numpy()
-    sample = np.random.default_rng(195).integers(2 * 365 * 288, len(_DF), BARS)
+    first = int(_DF.index.searchsorted(START))
+    sample = np.random.default_rng(195).integers(first + 365 * 288, len(_DF), BARS)
     for label, bars in WINDOWS.items():
         bars = max(bars, strategy.warmup + 500)
         gaps = [abs(np.clip(make(name).prepare(_DF.iloc[max(0, t + 1 - bars):t + 1].copy())
