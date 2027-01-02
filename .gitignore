@@ -272,6 +272,8 @@ uv.lock
 !/reports/r195_strategies/*.csv
 !/reports/r196_strategies/
 !/reports/r196_strategies/*.csv
+!/reports/r197_portfolios/
+!/reports/r197_portfolios/*.csv
 # All tried strategies ranked under the README table protocol.
 !/reports/all_strategies/
 !/reports/all_strategies/*.csv
