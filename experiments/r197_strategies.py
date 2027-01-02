@@ -151,7 +151,6 @@ class RiskBudgetPortfolio(Strategy):
     """Five strategies under one account, their budgets set daily by perceived risk."""
 
     warmup = WARMUP_DAYS * 288
-    full_history = True  # paper accounts, and sleeves that learn from all of it
 
     def __init__(self, name: str) -> None:
         self.name = name

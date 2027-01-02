@@ -146,3 +146,6 @@ r196_risk_averse_expert,72576,0.55,2 years,0.0
 r196_expert_library,72576,0.65,2 years,0.0
 r196_optimistic_expert,72576,0.45,2 years,0.0
 r196_evidence_switch,72576,0.65,2 years,0.0
+r197_balanced_risk,72576,0.6,2 years,0.0
+r197_bad_day_budget,72576,0.55,2 years,0.0
+r197_loss_limit,72576,0.35,2 years,0.0

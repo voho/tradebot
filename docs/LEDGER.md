@@ -348,6 +348,65 @@ and loses nothing that the `ref` does not already reach.
 
 ## B. Research log (newest first)
 
+### R-197 · 01-02 · NEGATIVE — three portfolios of five strategies, budgets set by perceived risk
+
+**Direction.** Operator-requested: three strategies that each manage a portfolio
+of five very different good strategies and only allocate their budget, by
+perceived risk. Attacks SIZE and ERR. The three perceptions: balanced risk
+(volatility and correlation; Maillard, Roncalli & Teiletche 2010), bad day budget
+(expected shortfall; Boudt, Carl & Peterson 2013) and loss limit (room before a
+50% loss from a one-year high; Grossman & Zhou 1993). Nearest round: R-126, which
+did two of these to `champions_council`, a member of which was always in cash.
+
+**What was done.** The five were picked by rule from results before 2023: of the
+64 of 147 ranked strategies that beat holding's Sharpe, made money in both
+2017-2020 and 2021-2022 and can be replayed from candles, the set whose most
+similar pair is least correlated. They are `eprocess_regime`, `kelly_regime`,
+`r195_bubble_exit_game`, `r195_high_trailing_stop` and `r196_evidence_switch`,
+correlated at 0.57 to 0.80. Protocol and code (`d37893f`), then the training
+cells, were committed before the holdout. **9 configurations** (three primaries,
+six neighbours, no selection) plus an equal split of the same five as control, 48
+training and 64 holdout cells. Seven gates, all required. Two changes before the
+freeze, neither on a portfolio's return, are in the
+[protocol](../experiments/r197_protocol.md): one sleeve failed its replay test,
+and risk estimates are now pulled halfway to the average.
+
+**Result.** From $1,000, spot; the last column is the holdout Sharpe gain over
+the equal split, with a 95% interval:
+
+| portfolio | validation | holdout | holdout drawdown | holdout Bitstamp | holdout ETH | ΔSharpe vs equal split |
+|---|---:|---:|---:|---:|---:|---:|
+| balanced risk | $1,173 | $2,341 | 24% | $2,224 | $1,537 | −0.04 [−0.12, +0.05] |
+| bad day budget | $1,152 | $2,520 | 25% | $2,384 | $1,624 | +0.01 [−0.05, +0.07] |
+| loss limit | $1,135 | $2,037 | 22% | $1,936 | $1,323 | −0.14 [−0.34, +0.04] |
+| equal split | $1,122 | $2,619 | 25% | $2,470 | $1,629 | |
+| `buy_and_hold` | $575 | $3,839 | 54% | $3,827 | $1,598 | |
+
+**0 of 3 pass.** The bad day budget passes five gates and fails the two that ask
+for a clear Sharpe gain over holding on the holdout (1.15 against 1.03, interval
+[−0.58, +0.90]). All three beat the equal split on validation; on the holdout only
+it does, by 0.01. In the full-period ranking they take places 83, 90 and 96 of
+150, between their sleeves, with the full-period drawdown 43 to 57 points below
+holding's (every interval excludes zero).
+
+**Most of the lower drawdown is holding less.** Holding cut to the same daily
+volatility (47% to 53% invested) made $2,258 on the holdout with a 32% drawdown,
+against $2,520 and 24% for the bad day budget. For the loss limit it made more
+($2,085 against $2,010). Point estimates, computed after the verdict from the
+ranking's daily returns, where the account opened in 2017.
+
+**Two of the three are one bet.** Balanced risk and bad day budget correlate at
+0.995 daily, the loss limit at 0.97 with both. On one coin the choice of risk
+measure barely matters; what the five hold together does.
+
+**Verdict.** **NEGATIVE, 0/3 promoted**; none registered, all ranked at the
+operator's request. Spreading money over five different rules gave a smooth
+account, and a fifth each had as good a Sharpe as any risk estimate. R-126's sign flip
+on ETH did not recur: two of three beat holding's Sharpe there.
+**Holdout counter +76**, cumulative **~6,899**. The decision rule did not move.
+Next step: none on one coin; risk budgets need sleeves on other assets to have
+something to balance.
+
 ### R-196 · 01-01 · NEGATIVE — twenty published refinements of the ranking's best three bets
 
 **Direction.** Operator-requested: take the best three strategies and refine
@@ -20741,6 +20800,7 @@ trip.
 
 | what | why | ref |
 |---|---|---|
+| Risk-budgeted portfolios of five different BTC strategies: equal risk contribution, expected-shortfall budget, drawdown limit per strategy | 9 fixed configurations, 112 cells with controls; 0/3 promoted, and none beat an equal split by more than 0.01 Sharpe on the holdout. Do not re-try another way to weight strategies on this one coin; the strategies correlate at 0.57 to 0.80. | R-197 |
 | Twenty published refinements of the ranking's top bets: seven CPPI cushions or multipliers, six trend votes, seven rules for choosing among experts | 60 fixed configurations, 448 cells; 0/20 promoted, 0/20 beat their own parent on both validation and holdout. The daily decision clock alone moves Sharpe by 0.15 to 0.19. Do not re-try another cushion, trend estimator or expert selector on this one series without new information. | R-196 |
 | Ten standalone daily signals under one sizing rule: bubble-exit game, gains overhang, belief switching, minimax call replication, context tree, optimal switching, Thompson matching, trend grid, one-year high with ATR stop, pessimistic Q-learning | 30 fixed configurations, 224 cells; 0/10 promoted. Best holdout ΔSharpe +0.09 with an interval crossing zero; the validation leader reversed. Do not re-try another long-or-flat daily signal on this one series without new information. | R-195 |
 | Transformer components on `kelly_regime_v4`: nine-instrument cross-attention 4th vote, episodic-memory Kelly-ratio multiplier, zero-initialised residual encoder correction | 9 fixed configurations, 683 cells; 0/3 promoted. The vote is near-inert, the memory's validation lead reverses, and the residual buys return with volatility (R-33). Do not re-try learned overlays on v4 without new information or breadth. | R-194 |
@@ -27145,6 +27205,7 @@ Newest first, one bullet per round, same order as section B. The count is
 the running program-level total *after* that round; the increment and its
 justification are in the note.
 
+- **01-02 · ~6,899** — R-197: **+76** = 64 holdout cells for three primaries, six neighbours, the equal split and six controls, +9 full-period ranking cells, +3 volatility-matched holds, run after the verdict to size a confound. Rebuilding the 147 earlier spot curves reproduced committed numbers and is not counted. No retuning.
 - **01-01 · ~6,823** — R-196: **+318** = 256 holdout cells for twenty primaries, forty neighbours and four controls, +60 full-period ranking cells, +2 for the plain vote on a daily clock, run after the verdict to size a confound. No retuning.
 
 - **01-01 · ~6,505** — R-195: **+621** =128 holdout cells for ten primaries, twenty neighbours and two controls, +381 cells for the corrected 127-strategy ranking on three markets, +10 reruns after the funding fix, +8 after review found that the two CPPI rules aged their floor during the warmup, +20 cells pricing each protocol fix, +74 reproductions of `reports/comparison.csv`. No retuning.
